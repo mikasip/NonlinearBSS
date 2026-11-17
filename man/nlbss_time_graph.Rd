@@ -20,7 +20,9 @@ nlbss_time_graph(
 \item{each}{Number of consecutive rows sharing a time point. For data
 stacked as \code{n_s} units within each time point this is \code{n_s}.}
 
-\item{lags}{Number of previous time points used as neighbours.}
+\item{lags}{Integer vector of the lags used as neighbours. \code{lags = 2} uses
+only the time point two steps back (a pure AR(2) dependence); use
+\code{lags = c(1, 2)} for both.}
 
 \item{directed}{If \code{FALSE} the following time points are neighbours too.
 The Laplacian auxiliary variables use the symmetrised graph either way.}
@@ -36,7 +38,7 @@ An object of class \code{nlbss_graph}.
 }
 \description{
 Convenience constructor for the graph of a time axis: time point \code{t} has the
-previous \code{lags} time points as neighbours, so the GiVAE prior mean of a row
+time points \code{t - lags} as neighbours, so the GiVAE prior mean of a row
 is built from the same unit's earlier encodings, as in an autoregressive
 model. The first time points have fewer neighbours (none for \code{t = 1}).
 }

@@ -125,14 +125,16 @@ nlbss_dag <- function(neighborhood, order = NULL, each = 1L, node = NULL,
 #' Temporal Graph
 #'
 #' Convenience constructor for the graph of a time axis: time point `t` has the
-#' previous `lags` time points as neighbours, so the GiVAE prior mean of a row
+#' time points `t - lags` as neighbours, so the GiVAE prior mean of a row
 #' is built from the same unit's earlier encodings, as in an autoregressive
 #' model. The first time points have fewer neighbours (none for `t = 1`).
 #'
 #' @param n_time Number of distinct time points (nodes).
 #' @param each Number of consecutive rows sharing a time point. For data
 #'   stacked as `n_s` units within each time point this is `n_s`.
-#' @param lags Number of previous time points used as neighbours.
+#' @param lags Integer vector of the lags used as neighbours. `lags = 2` uses
+#'   only the time point two steps back (a pure AR(2) dependence); use
+#'   `lags = c(1, 2)` for both.
 #' @param node,context Optional explicit layout for unsorted data: the time
 #'   point of each row and, as context, the unit it belongs to. See
 #'   [nlbss_graph()].
@@ -145,13 +147,13 @@ nlbss_dag <- function(neighborhood, order = NULL, each = 1L, node = NULL,
 #' @export
 nlbss_time_graph <- function(n_time, each = 1L, lags = 1L, directed = TRUE,
                              node = NULL, context = NULL, name = "time") {
-  lags <- as.integer(lags)
-  if (length(lags) != 1L || is.na(lags) || lags < 1L) {
-    stop("`lags` must be a positive integer.", call. = FALSE)
+  lags <- unique(as.integer(lags))
+  if (length(lags) < 1L || anyNA(lags) || any(lags < 1L)) {
+    stop("`lags` must contain positive integers.", call. = FALSE)
   }
   adj <- lapply(seq_len(n_time), function(t) {
-    nb <- t - seq_len(lags)
-    if (!directed) nb <- c(nb, t + seq_len(lags))
+    nb <- t - lags
+    if (!directed) nb <- c(nb, t + lags)
     nb[nb >= 1L & nb <= n_time]
   })
   nlbss_graph(adj, each = each, node = node, context = context, name = name)
