@@ -25,8 +25,12 @@
 #' all models (the default when `seed` is given) makes the comparison less
 #' affected by random variation in the training.
 #'
-#' @param object A model fitted with [iVAE()], [iVAEar()] or [VAE()], or a
-#'   list of such models.
+#' For [GiVAE()], pass the graph specification with `graphs`. Its reported
+#' ELBO and pAIC omit the graph log-determinant even when a Jacobian term is
+#' used in training; see [givae_logdet()] for the corrected ELBO.
+#'
+#' @param object A model fitted with [iVAE()], [iVAEar()], [GiVAE()] or
+#'   [VAE()], or a list of such models.
 #' @return `pAIC()` returns the pAIC values. `latent_dim_selection()` and
 #'   `select_latent_dim()` return an object of class `latent_dim_selection`,
 #'   a list with elements
@@ -72,7 +76,7 @@ pAIC <- function(object) {
 
 check_elbo <- function(object) {
   if (!inherits(object, "nlbss") || is.null(object$elbo)) {
-    stop("The models must be fitted with iVAE(), iVAEar() or VAE(); ",
+    stop("The models must be fitted with iVAE(), iVAEar(), GiVAE() or VAE(); ",
          "TCL models have no ELBO.", call. = FALSE)
   }
 }
@@ -117,15 +121,15 @@ latent_dim_selection <- function(object, keep_models = TRUE) {
 #' @rdname pAIC
 #' @param x The data, in any format accepted by `method`.
 #' @param latent_dims The numbers of latent components to compare.
-#' @param method The fitting function: [iVAE()], [iVAEar()] or [VAE()].
+#' @param method The fitting function: [iVAE()], [iVAEar()], [GiVAE()] or [VAE()].
 #' @param ... Further arguments passed to `method`, for example `aux`,
-#'   `coords`, `time`, `epochs` and `seed`.
+#'   `graphs` (required for GiVAE), `coords`, `time`, `epochs` and `seed`.
 #' @param progress Logical. Report the progress?
 #' @export
 select_latent_dim <- function(x, latent_dims, method = iVAE, ...,
                               keep_models = TRUE, progress = interactive()) {
-  if (!any(vapply(list(iVAE, iVAEar, VAE), identical, logical(1), method))) {
-    stop("`method` must be iVAE, iVAEar or VAE.", call. = FALSE)
+  if (!any(vapply(list(iVAE, iVAEar, GiVAE, VAE), identical, logical(1), method))) {
+    stop("`method` must be iVAE, iVAEar, GiVAE or VAE.", call. = FALSE)
   }
   latent_dims <- sort(unique(as.integer(latent_dims)))
   data_name <- deparse1(substitute(x))

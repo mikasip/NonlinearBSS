@@ -20,8 +20,8 @@ select_latent_dim(
 )
 }
 \arguments{
-\item{object}{A model fitted with \code{\link[=iVAE]{iVAE()}}, \code{\link[=iVAEar]{iVAEar()}} or \code{\link[=VAE]{VAE()}}, or a
-list of such models.}
+\item{object}{A model fitted with \code{\link[=iVAE]{iVAE()}}, \code{\link[=iVAEar]{iVAEar()}}, \code{\link[=GiVAE]{GiVAE()}} or
+\code{\link[=VAE]{VAE()}}, or a list of such models.}
 
 \item{keep_models}{Logical. Keep the fitted models in the result?}
 
@@ -29,10 +29,10 @@ list of such models.}
 
 \item{latent_dims}{The numbers of latent components to compare.}
 
-\item{method}{The fitting function: \code{\link[=iVAE]{iVAE()}}, \code{\link[=iVAEar]{iVAEar()}} or \code{\link[=VAE]{VAE()}}.}
+\item{method}{The fitting function: \code{\link[=iVAE]{iVAE()}}, \code{\link[=iVAEar]{iVAEar()}}, \code{\link[=GiVAE]{GiVAE()}} or \code{\link[=VAE]{VAE()}}.}
 
 \item{...}{Further arguments passed to \code{method}, for example \code{aux},
-\code{coords}, \code{time}, \code{epochs} and \code{seed}.}
+\code{graphs} (required for GiVAE), \code{coords}, \code{time}, \code{epochs} and \code{seed}.}
 
 \item{progress}{Logical. Report the progress?}
 }
@@ -71,6 +71,10 @@ different sessions. \code{select_latent_dim()} fits the models for the given
 numbers of components and then compares them. Using the same \code{seed} for
 all models (the default when \code{seed} is given) makes the comparison less
 affected by random variation in the training.
+
+For \code{\link[=GiVAE]{GiVAE()}}, pass the graph specification with \code{graphs}. Its reported
+ELBO and pAIC omit the graph log-determinant even when a Jacobian term is
+used in training; see \code{\link[=givae_logdet]{givae_logdet()}} for the corrected ELBO.
 }
 \examples{
 \dontshow{if (tf_available()) withAutoprint(\{ # examplesIf}

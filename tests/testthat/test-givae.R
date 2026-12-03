@@ -52,3 +52,35 @@ test_that("GiVAE fits with a spatial and a directed temporal graph", {
   expect_error(GiVAE(x[-1, ], graphs, latent_dim = 2, epochs = 1, verbose = 0),
                "multiple")
 })
+
+test_that("latent dimensions can be selected for GiVAE", {
+  skip_if_no_tf()
+  set.seed(8)
+  n <- 24L
+  x <- matrix(rnorm(n * 2), n, 2)
+  x[1, 1] <- NA
+  graph <- nlbss_time_graph(n, lags = c(1, 2))
+  aux <- matrix(seq_len(n) / n, n, 1)
+
+  sel <- select_latent_dim(x, c(2, 1), method = GiVAE, graphs = graph,
+                           aux = aux, hidden_units = 4, aux_hidden_units = 4,
+                           epochs = 1, batch_size = 12, verbose = 0, seed = 1,
+                           progress = FALSE)
+  expect_s3_class(sel, "latent_dim_selection")
+  expect_equal(sel$table$latent_dim, 1:2)
+  expect_true(all(is.finite(sel$table$elbo)))
+  expect_equal(sel$table$pAIC, sel$table$elbo - 1:2)
+  expect_equal(sel$selected, sel$table$latent_dim[which.max(sel$table$pAIC)])
+  expect_true(all(vapply(sel$models, inherits, logical(1), "GiVAE")))
+  expect_true(all(vapply(sel$models, function(m) m$spec$use_mask, logical(1))))
+  expect_equal(vapply(sel$models, function(m) m$latent_dim, numeric(1)), 1:2)
+  expect_equal(sel$models[[1]]$graphs[[1]], graph)
+  expect_equal(sel$models[[1]]$data_name, "x")
+
+  sel_no_models <- select_latent_dim(
+    x, 1, method = GiVAE, graphs = graph, K = 2, hidden_units = 4,
+    aux_hidden_units = 4, epochs = 1, verbose = 0, seed = 1,
+    progress = FALSE, keep_models = FALSE
+  )
+  expect_null(sel_no_models$models)
+})
